@@ -2,185 +2,151 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SET50 LIVE BOARD</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
     body {
-      background-color: #0b0e14;
+      background-color: #000000;
       color: #ffffff;
-      font-family: 'Segoe UI', Tahoma, Geneva, sans-serif;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       margin: 0;
       padding: 0;
-      overflow: hidden; /* ซ่อนแถบเลื่อนสำหรับจอ LED */
-    }
-
-    header {
-      background-color: #161b22;
-      padding: 15px 20px;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid #30363d;
     }
 
-    .title { font-size: 24px; font-weight: bold; color: #58a6ff; }
-    .status-text { font-size: 14px; color: #8b949e; }
-
-    /* แถบวิ่ง */
+    /* แถบวิ่ง Ticker Bar */
     .ticker-wrap {
-      width: 100%; background-color: #000;
-      border-bottom: 1px solid #21262d;
-      overflow: hidden; white-space: nowrap; padding: 10px 0;
+      width: 100%;
+      background-color: #000;
+      overflow: hidden;
+      white-space: nowrap;
     }
+
     .ticker-move {
-      display: inline-block; white-space: nowrap;
+      display: inline-block;
+      white-space: nowrap;
       animation: ticker 90s linear infinite; 
     }
+
     @keyframes ticker {
       0% { transform: translate3d(0, 0, 0); }
       100% { transform: translate3d(-50%, 0, 0); }
     }
+
     .ticker-item {
-      display: inline-block; padding: 0 20px;
-      border-right: 1px solid #333; font-size: 18px;
+      display: inline-block;
+      padding: 0 30px;
+      font-size: 38px; /* ปรับขนาดตัวอักษรให้พอดีกับความสูงจอ LED ริบบิ้น */
+      font-weight: bold;
+      line-height: 1;
     }
 
-    /* ตารางด้านล่าง */
-    .board-container { padding: 20px; max-width: 1600px; margin: 0 auto; }
-    .stock-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;
-    }
-    .stock-card {
-      background-color: #1c2128; border: 1px solid #30363d;
-      border-radius: 6px; padding: 15px; display: flex; flex-direction: column;
-    }
-
-    .symbol { font-size: 20px; font-weight: bold; color: #c9d1d9; }
-    .price { font-size: 26px; font-weight: bold; margin: 8px 0; font-family: monospace; }
-    .change { font-size: 16px; font-weight: bold; }
-
+    /* สีสถานะ */
     .up { color: #00ff66; }
     .down { color: #ff3333; }
     .unchanged { color: #ffcc00; }
-    .loading { color: #666666; font-size: 18px; }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="title">SET50 LIVE BOARD</div>
-    <div class="status-text" id="status-text">กำลังเตรียมระบบ...</div>
-  </header>
-
+  <!-- แถบวิ่ง -->
   <div class="ticker-wrap">
-    <div class="ticker-move" id="ticker-content"></div>
-  </div>
-
-  <div class="board-container">
-    <div class="stock-grid" id="stock-grid"></div>
+    <div class="ticker-move" id="ticker-content">
+      <!-- ข้อมูลแถบวิ่งจะถูกสร้างที่นี่ -->
+    </div>
   </div>
 
   <script>
-    // รายชื่อหุ้น (ใส่เฉพาะตัวหลักๆ ก่อนเพื่อไม่ให้โหลดหนักเกินไปบน HDPlayer)
     const set50List = [
       "AOT", "ADVANC", "DELTA", "PTT", "KBANK", "OR", "PTTEP", 
-      "CPALL", "BDMS", "SCB", "SCC", "GULF", "BBL", "KTB", "MINT", 
-      "CRC", "CPN", "TRUE", "BH", "EA", "BANPU", "CBG"
+      "AAV", "AP", "AWC", "BAM", "BANPU", "BBL", "BCH", "BCP", 
+      "BDMS", "BEM", "BGRIM", "BH", "BLA", "BJC", "CBG", "CENTEL", 
+      "CHG", "CK", "CPALL", "CPAXT", "CPF", "CPN", "CRC", "EGCO", 
+      "GLOBAL", "GPSC", "GULF", "HMPRO", "INTUCH", "IVL", "KCE", 
+      "KTB", "KTC", "LH", "MINT", "MTC", "OSP", "PTTGC", "RATCH", 
+      "SAWAD", "SCB", "SCC", "TLI"
     ];
+
+    const API_BASE = "https://set-ticker.napat-theeranitichai.workers.dev/?symbol=";
 
     function initializeBoard() {
       const tickerContainer = document.getElementById('ticker-content');
-      const gridContainer = document.getElementById('stock-grid');
       let tickerHTML = '';
-      let gridHTML = '';
 
       set50List.forEach(symbol => {
         tickerHTML += `
           <div class="ticker-item" id="ticker-${symbol}">
-            <span style="color:#fff; font-weight:bold;">${symbol}</span> 
-            <span class="loading price-text">--</span>
-          </div>`;
-        gridHTML += `
-          <div class="stock-card">
-            <div class="symbol">${symbol}</div>
-            <div class="price loading" id="price-${symbol}">--</div>
-            <div class="change loading" id="change-${symbol}">--</div>
-          </div>`;
+            <span style="color:#fff;">${symbol}</span> 
+            <span class="unchanged">--</span>
+          </div>
+        `;
       });
 
       tickerContainer.innerHTML = tickerHTML + tickerHTML.replace(/id="/g, 'id="clone-');
-      gridContainer.innerHTML = gridHTML;
     }
 
-    function updateUI(symbol, price, change, percent) {
+    function updateStockUI(symbol, data) {
+      const price = parseFloat(data.price || data.last || data.lastPrice || 0).toFixed(2);
+      const change = parseFloat(data.change || 0).toFixed(2);
+      const percent = parseFloat(data.percentChange || data['%change'] || 0).toFixed(2);
+
       let colorClass = 'unchanged';
       let sign = '';
 
-      if (change > 0) { colorClass = 'up'; sign = '+'; } 
-      else if (change < 0) { colorClass = 'down'; }
-
-      const priceText = parseFloat(price).toFixed(2);
-      const changeText = `${sign}${parseFloat(change).toFixed(2)} (${sign}${parseFloat(percent).toFixed(2)}%)`;
-
-      // Update Card
-      const priceEl = document.getElementById(`price-${symbol}`);
-      const changeEl = document.getElementById(`change-${symbol}`);
-      if (priceEl && changeEl) {
-        priceEl.innerText = priceText;
-        priceEl.className = `price ${colorClass}`;
-        changeEl.innerText = changeText;
-        changeEl.className = `change ${colorClass}`;
+      if (change > 0) {
+        colorClass = 'up';
+        sign = '+';
+      } else if (change < 0) {
+        colorClass = 'down';
       }
 
-      // Update Ticker
-      const updateTicker = (id) => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = `<span style="color:#fff; font-weight:bold;">${symbol}</span> <span class="${colorClass}">${priceText} ${changeText}</span>`;
-      };
-      updateTicker(`ticker-${symbol}`);
-      updateTicker(`clone-ticker-${symbol}`);
-    }
+      const priceText = `${price}`;
+      const changeText = `${sign}${change} (${sign}${percent}%)`;
 
-    async function fetchYahooFinance() {
-      document.getElementById('status-text').innerText = "กำลังเชื่อมต่อตลาดหลักทรัพย์...";
-      
-      for (let i = 0; i < set50List.length; i++) {
-        const symbol = set50List[i];
-        try {
-          // ดึงข้อมูลจาก Yahoo Finance ผ่าน Proxy ป้องกันการบล็อก
-          const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}.BK?interval=1d&t=${Date.now()}`;
-          const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
-          
-          const response = await fetch(proxyUrl);
-          if (response.ok) {
-            const data = await response.json();
-            const meta = data.chart.result[0].meta;
-            
-            const price = meta.regularMarketPrice;
-            const prevClose = meta.previousClose;
-            const change = price - prevClose;
-            const percent = (change / prevClose) * 100;
-            
-            updateUI(symbol, price, change, percent);
-          }
-        } catch (error) {
-          console.error(`Failed to fetch ${symbol}`);
+      const updateTickerItem = (id) => {
+        const tItem = document.getElementById(id);
+        if (tItem) {
+          tItem.innerHTML = `
+            <span style="color:#fff;">${symbol}</span> 
+            <span class="${colorClass}">${priceText} ${changeText}</span>
+          `;
         }
-        
-        // หน่วงเวลา 0.5 วินาทีต่อ 1 ตัว เพื่อไม่ให้โดนตัดการเชื่อมต่อ
-        await new Promise(r => setTimeout(r, 500));
-      }
-
-      const timeStr = new Date().toLocaleTimeString('th-TH');
-      document.getElementById('status-text').innerText = `อัปเดตล่าสุด: ${timeStr}`;
+      };
+      
+      updateTickerItem(`ticker-${symbol}`);
+      updateTickerItem(`clone-ticker-${symbol}`);
     }
 
-    initializeBoard();
-    fetchYahooFinance();
-    
-    // ตั้งให้รีเฟรชข้อมูลทุกๆ 2 นาที (120000 มิลลิวินาที)
-    setInterval(fetchYahooFinance, 120000);
+    async function fetchMarketData() {
+      const batchSize = 5; 
+      
+      for (let i = 0; i < set50List.length; i += batchSize) {
+        const batch = set50List.slice(i, i + batchSize);
+        
+        await Promise.all(batch.map(async (symbol) => {
+          try {
+            const response = await fetch(`${API_BASE}${symbol}`);
+            if (response.ok) {
+              const data = await response.json();
+              updateStockUI(symbol, data);
+            }
+          } catch (error) {
+            console.error(`Error ${symbol}`, error);
+          }
+        }));
+        
+        await new Promise(r => setTimeout(r, 500)); 
+      }
+    }
 
+    initializeBoard(); 
+    fetchMarketData(); 
+    setInterval(fetchMarketData, 60000);
   </script>
 </body>
 </html>
