@@ -14,24 +14,13 @@
       overflow: hidden; 
     }
 
-    header {
-      background-color: #161b22;
-      padding: 15px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 2px solid #30363d;
-    }
-
-    .title { font-size: 24px; font-weight: bold; color: #58a6ff; }
-    .status-text { font-size: 14px; color: #8b949e; }
-    .error-text { color: #ff3333; font-weight: bold; }
-
     /* แถบวิ่ง ปรับความเร็วเป็น 360s เนื่องจากข้อมูลยาวขึ้นมาก */
     .ticker-wrap {
       width: 100%; background-color: #000;
       border-bottom: 1px solid #21262d;
       overflow: hidden; white-space: nowrap; padding: 10px 0;
+      /* เพิ่มเงาเล็กน้อยให้ดูมีมิติแยกจาก Header */
+      box-shadow: 0 2px 5px rgba(0,0,0,0.5); 
     }
     .ticker-move {
       display: inline-block; white-space: nowrap;
@@ -51,6 +40,19 @@
       color: #e3a822 !important;
       font-size: 20px;
     }
+
+    header {
+      background-color: #161b22;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #30363d;
+    }
+
+    .title { font-size: 24px; font-weight: bold; color: #58a6ff; }
+    .status-text { font-size: 14px; color: #8b949e; }
+    .error-text { color: #ff3333; font-weight: bold; }
 
     /* ตารางการ์ดหุ้น */
     .board-container { padding: 20px; max-width: 1800px; margin: 0 auto; height: calc(100vh - 120px); overflow-y: auto; }
@@ -95,14 +97,15 @@
 </head>
 <body>
 
+  <!-- ย้าย ticker-wrap มาไว้บนสุด -->
+  <div class="ticker-wrap">
+    <div class="ticker-move" id="ticker-content"></div>
+  </div>
+
   <header>
     <div class="title">SET INDEX & SET100 LIVE BOARD</div>
     <div class="status-text" id="status-text">กำลังเชื่อมต่อฐานข้อมูลตลาด...</div>
   </header>
-
-  <div class="ticker-wrap">
-    <div class="ticker-move" id="ticker-content"></div>
-  </div>
 
   <div class="board-container">
     <div class="stock-grid" id="stock-grid"></div>
