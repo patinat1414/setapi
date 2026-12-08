@@ -1,364 +1,113 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GLOBAL MARKETS & SET100 LIVE BOARD</title>
-  <style>
-    body {
-      background-color: #0b0e14;
-      color: #ffffff;
-      font-family: 'Segoe UI', Tahoma, Geneva, sans-serif;
-      margin: 0;
-      padding: 0;
-      overflow: hidden; 
-    }
-
-    header {
-      background-color: #161b22;
-      padding: 15px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 2px solid #30363d;
-    }
-
-    .title { font-size: 24px; font-weight: bold; color: #58a6ff; }
-    .status-text { font-size: 14px; color: #8b949e; }
-    .error-text { color: #ff3333; font-weight: bold; }
-
-    .ticker-wrap {
-      width: 100%; background-color: #000;
-      border-bottom: 1px solid #21262d;
-      overflow: hidden; white-space: nowrap; padding: 10px 0;
-    }
-    .ticker-move {
-      display: inline-block; white-space: nowrap;
-      animation: ticker 480s linear infinite; 
-    }
-    @keyframes ticker {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-50%, 0, 0); }
-    }
-    .ticker-item {
-      display: inline-block; padding: 0 20px;
-      border-right: 1px solid #333; font-size: 18px;
-    }
-
-    .name-global { color: #58a6ff !important; font-weight: bold; font-size: 19px; }
-    .name-index { color: #e3a822 !important; font-weight: bold; font-size: 20px; }
-    .name-stock { color: #f0f6fc !important; font-weight: bold; }
-
-    .board-container { padding: 20px; max-width: 1800px; margin: 0 auto; height: calc(100vh - 120px); overflow-y: auto; }
-    .stock-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 15px;
-    }
-    
-    .stock-card {
-      background-color: #1c2128; border: 1px solid #30363d;
-      border-radius: 8px; padding: 15px; display: flex; flex-direction: column;
-    }
-
-    .global-card { border: 2px solid #1f6feb; box-shadow: 0 0 10px rgba(31, 111, 235, 0.1); }
-    .index-card { border: 2px solid #e3a822; box-shadow: 0 0 10px rgba(227, 168, 34, 0.1); background-color: #221c10; }
-
-    .card-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 5px; }
-    .symbol { font-size: 20px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
-    .price { font-size: 26px; font-weight: bold; font-family: monospace; line-height: 1; }
-    .change { font-size: 16px; font-weight: bold; text-align: right; margin-bottom: 12px; }
-
-    .details { border-top: 1px dashed #30363d; padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
-    .detail-row { display: flex; justify-content: space-between; font-size: 13px; color: #8b949e; }
-    .detail-value { color: #c9d1d9; font-family: monospace; font-size: 14px; }
-
-    .up { color: #00ff66; }       
-    .down { color: #ff3333; }     
-    .unchanged { color: #ffcc00; } 
-    .loading { color: #666666; font-size: 18px; }
-    
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: #0b0e14; }
-    ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SET50 Market Board | Thailand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme:dark; --bg:#0b0e14; --panel:#141b25; --line:#263141; --muted:#a0afc0; --blue:#73baff; --green:#39dc9b; --red:#ff737e; --amber:#e8c36e; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:#edf3fb; font-family:'Prompt',Tahoma,sans-serif; font-weight:400; overflow-x:hidden; font-variant-numeric:tabular-nums; }
+header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px 24px; padding:19px 28px; background:#111721; border-bottom:1px solid var(--line); }
+.brand { display:flex; align-items:center; gap:13px; }
+.brand-icon { width:38px; height:38px; display:grid; place-items:center; border:1px solid #375879; border-radius:10px; color:var(--blue); background:#172a40; }
+.eyebrow { color:var(--muted); font-size:10px; letter-spacing:2px; }
+.title { font-size:24px; font-weight:500; line-height:1.35; letter-spacing:.3px; }
+.loading-status { color:var(--muted); font-size:12px; text-align:right; }
+/* Full-width, single-line ticker at the upper edge. */
+.ticker-shell { width:100%; height:48px; display:flex; align-items:center; background:#101823; border-bottom:1px solid #344256; overflow:hidden; }
+.ticker-wrap { width:100%; height:100%; overflow:hidden; position:relative; }
+.ticker-wrap:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
+.ticker-move { display:flex; width:max-content; height:100%; animation:ticker var(--ticker-duration,480s) linear infinite; will-change:transform; }
+.ticker-wrap:hover .ticker-move,.ticker-wrap:focus .ticker-move,.ticker-move.paused { animation-play-state:paused; }
+@keyframes ticker { from { transform:translate3d(0,0,0); } to { transform:translate3d(-50%,0,0); } }
+.ticker-group { display:flex; align-items:center; flex:none; height:100%; }
+.ticker-item { display:flex; flex:none; align-items:baseline; gap:9px; white-space:nowrap; padding:0 23px; border-right:1px solid #405066; font-size:16px; line-height:1.45; }
+.ticker-name { font-weight:500; color:#f1f5fb; }
+.ticker-price { font-size:18px; font-weight:500; }
+.ticker-label,.ticker-unit,.ticker-meta { font-size:12px; color:var(--muted); }
+.ticker-change { font-size:15px; }
+.ticker-item.gold .ticker-name,.ticker-item.gold .ticker-price { color:#efd18a; }
+.ticker-item.oil .ticker-price { color:#91caff; }
+.board-container { padding:24px 28px 30px; max-width:1660px; margin:auto; }
+.section-head { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; margin:0 0 13px; }
+h2 { margin:0; font-size:19px; font-weight:500; }
+.section-head span { color:var(--muted); font-size:12px; }
+.commodity-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:28px; }
+.commodity-card { display:flex; flex-direction:column; gap:6px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:17px 20px; }
+.commodity-label { display:flex; align-items:center; gap:10px; color:#e1e9f4; font-size:15px; font-weight:500; }
+.commodity-icon { width:34px; height:34px; border-radius:8px; background:#233248; color:#90bbf7; display:grid; place-items:center; flex:none; }
+.commodity-card.gold .commodity-icon { background:#3c321e; color:#efd18a; }
+.commodity-sub { color:var(--muted); font-size:12px; }
+.commodity-value { display:flex; flex-wrap:wrap; align-items:baseline; gap:9px; }
+.commodity-value .price { font-size:30px; margin:0; }
+.unit { color:var(--muted); font-size:12px; }
+.stock-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:15px; }
+.stock-card { background:#1c2128; border:1px solid #30363d; border-radius:6px; padding:15px; display:flex; flex-direction:column; box-shadow:0 4px 6px #0003; }
+.symbol { font-size:20px; font-weight:500; color:#c9d1d9; }
+.price { font-size:26px; font-weight:500; margin:8px 0; }
+.change { font-size:15px; font-weight:500; }
+.quote-state { color:var(--muted); font-size:10px; margin-top:5px; min-height:15px; }
+.up { color:var(--green); } .down { color:var(--red); } .unchanged { color:var(--amber); } .loading { color:#8c9aab; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:14px 0 0; margin-top:24px; font-size:11px; line-height:1.7; }
+@media(max-width:760px) { header { padding:15px; } .title { font-size:20px; } .loading-status { text-align:left; } .board-container { padding:19px 14px; } .commodity-grid { grid-template-columns:1fr; gap:9px; } .stock-grid { grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:10px; } }
+@media(prefers-reduced-motion:reduce) { .ticker-wrap { overflow-x:auto; } .ticker-move { animation:none; transform:none; } .ticker-move .ticker-group[aria-hidden="true"] { display:none; } }
+a{color:var(--blue)} .commodity-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))} #gold-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))} .gold-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px} .gold-pair small{display:block;color:var(--muted);font-size:11px} .gold-pair strong{font-weight:500;font-size:22px;color:var(--amber)} .commodity-card .price{color:#f1f5fb} .status-note{font-size:11px;color:var(--muted)} .quote-state{overflow-wrap:anywhere} </style>
 </head>
 <body>
+<section class="ticker-shell" aria-label="ราคาทองคำ น้ำมัน และหุ้น">
+  <div class="ticker-wrap" tabindex="0" aria-label="แถบราคาวิ่ง หยุดเมื่อวางเมาส์หรือโฟกัส กด Space เพื่อสลับหยุดและเล่น"><div class="ticker-move" id="ticker-content"></div></div>
+</section>
+<header>
+  <div class="brand"><div class="brand-icon" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V5M3 19h18M6 15l5-5 4 3 6-7M17 6h4v4"/></svg></div><div><div class="eyebrow">MARKET OVERVIEW</div><div class="title">THAILAND MARKET BOARD</div></div></div>
+  <div class="loading-status" id="status-text" role="status">กำลังโหลดข้อมูล... · แถบวิ่งอาจแสดงราคาที่บันทึกไว้</div>
+</header>
 
-  <!-- ย้าย ticker-wrap ขึ้นมาไว้ด้านบนสุด -->
-  <div class="ticker-wrap">
-    <div class="ticker-move" id="ticker-content"></div>
-  </div>
-
-  <header>
-    <div class="title">GLOBAL MARKETS & SET100 LIVE BOARD</div>
-    <div class="status-text" id="status-text">กำลังเชื่อมต่อฐานข้อมูล Hybrid (TradingView + Yahoo)...</div>
-  </header>
-
-  <div class="board-container">
-    <div class="stock-grid" id="stock-grid"></div>
-  </div>
-
-  <script>
-    // 1. กำหนดลำดับที่จะแสดงบนหน้าจอ (เอา Natural Gas ออก)
-    const displayOrder = [
-      { display: "DOW JONES", type: "global" },
-      { display: "S&P 500", type: "global" },
-      { display: "NASDAQ", type: "global" },
-      { display: "NIKKEI 225", type: "global" },
-      { display: "HANG SENG", type: "global" },
-      { display: "SHANGHAI", type: "global" },
-      { display: "KOSPI", type: "global" },
-      { display: "TWSE", type: "global" },
-      { display: "FTSE 100", type: "global" },
-      { display: "DAX", type: "global" },
-      { display: "CAC 40", type: "global" },
-      { display: "GOLD", type: "global" },
-      { display: "SILVER", type: "global" },
-      { display: "WTI CRUDE", type: "global" },
-      { display: "BRENT CRUDE", type: "global" },
-      { display: "SET INDEX", type: "index" }
-    ];
-
-    const set100Symbols = [
-      "AAV", "ADVANC", "AMATA", "AOT", "AP", "AWC", "BAM", "BANPU", "BBL", "BCH", "BCP", "BCPG", "BDMS", "BEM", "BGRIM", "BH", "BJC", "BLA", "BTG", "BTS", "CBG", "CENTEL", "CHG", "CK", "CKP", "COM7", "CPALL", "CPAXT", "CPF", "CPN", "CRC", "DELTA", "DOHOME", "EA", "EGCO", "EPG", "ERW", "GLOBAL", "GPSC", "GULF", "GUNKUL", "HANA", "HMPRO", "ICHI", "IRPC", "ITC", "IVL", "JAS", "JMART", "JMT", "KBANK", "KCE", "KKP", "KTB", "KTC", "LH", "MEGA", "MINT", "MTC", "OR", "ORI", "OSP", "PLANB", "PRM", "PSL", "PTG", "PTT", "PTTEP", "PTTGC", "QH", "RATCH", "RCL", "SAPPE", "SAWAD", "SCB", "SCC", "SCCC", "SCGP", "SIRI", "SJWD", "SPALI", "SPRC", "STA", "STECON", "TASCO", "TCAP", "THG", "TIDLOR", "TIPH", "TISCO", "TKN", "TLI", "TOP", "TRUE", "TTA", "TTB", "TU", "VGI", "WHA", "WHAUP"
-    ];
-
-    set100Symbols.forEach(sym => displayOrder.push({ display: sym, type: "stock" }));
-
-    // 2. ฐานข้อมูลเป้าหมาย (แยก 2 ระบบ)
-    
-    // กลุ่มที่ 1: ดึงจาก TradingView
-    const tvTargets = [
-      { id: "DJ:DJI", display: "DOW JONES", scanner: "america" },
-      { id: "SP:SPX", display: "S&P 500", scanner: "america" },
-      { id: "NASDAQ:IXIC", display: "NASDAQ", scanner: "america" },
-      { id: "HSI:HSI", display: "HANG SENG", scanner: "hongkong" },
-      { id: "SSE:000001", display: "SHANGHAI", scanner: "china" },
-      { id: "KRX:KOSPI", display: "KOSPI", scanner: "korea" },
-      { id: "XETR:DAX", display: "DAX", scanner: "germany" },
-      { id: "EURONEXT:PX1", display: "CAC 40", scanner: "france" },
-      { id: "TVC:NI225", display: "NIKKEI 225", scanner: "cfd" }, 
-      { id: "TSE:NI225", display: "NIKKEI 225", scanner: "japan" },
-      { id: "TVC:UKX", display: "FTSE 100", scanner: "cfd" }, 
-      { id: "LSE:UKX", display: "FTSE 100", scanner: "uk" },
-      { id: "TVC:GOLD", display: "GOLD", scanner: "cfd" },
-      { id: "OANDA:XAUUSD", display: "GOLD", scanner: "cfd" },
-      { id: "TVC:SILVER", display: "SILVER", scanner: "cfd" },
-      { id: "OANDA:XAGUSD", display: "SILVER", scanner: "cfd" },
-      { id: "SET:SET", display: "SET INDEX", scanner: "thailand" }
-    ];
-    set100Symbols.forEach(sym => tvTargets.push({ id: `SET:${sym}`, display: sym, scanner: "thailand" }));
-
-    // กลุ่มที่ 2: ดึงจาก Yahoo Finance (เฉพาะ 3 ตัวดื้อที่เจาะผ่านด้วย Query1)
-    const yahooTargets = [
-      { display: "WTI CRUDE", symbol: "MCL=F" },
-      { display: "BRENT CRUDE", symbol: "BZ=F" },
-      { display: "TWSE", symbol: "^TWII" }
-    ];
-
-    function getSafeId(name) { return name.replace(/[^a-zA-Z0-9]/g, '-'); }
-
-    // 3. เตรียมหน้าจอ (UI)
-    function initializeBoard() {
-      const tickerContainer = document.getElementById('ticker-content');
-      const gridContainer = document.getElementById('stock-grid');
-      let tickerHTML = ''; let gridHTML = '';
-
-      displayOrder.forEach(item => {
-        const safeId = getSafeId(item.display);
-        let cardClass = "stock-card"; let nameClass = "name-stock";
-        
-        if (item.type === "global") { cardClass += " global-card"; nameClass = "name-global"; }
-        else if (item.type === "index") { cardClass += " index-card"; nameClass = "name-index"; }
-
-        tickerHTML += `<div class="ticker-item" id="ticker-${safeId}"><span class="${nameClass}">${item.display}</span> <span class="loading price-text">--</span></div>`;
-          
-        gridHTML += `
-          <div class="${cardClass}" id="card-${safeId}">
-            <div class="card-header">
-              <div class="symbol ${nameClass}">${item.display}</div>
-              <div class="price loading" id="price-${safeId}">--</div>
-            </div>
-            <div class="change loading" id="change-${safeId}">--</div>
-            <div class="details">
-              <div class="detail-row"><span>High / Low</span><span class="detail-value" id="hl-${safeId}">-- / --</span></div>
-              <div class="detail-row"><span>Prev Close</span><span class="detail-value" id="prev-${safeId}">--</span></div>
-            </div>
-          </div>`;
-      });
-      tickerContainer.innerHTML = tickerHTML + tickerHTML.replace(/id="/g, 'id="clone-');
-      gridContainer.innerHTML = gridHTML;
-    }
-
-    function formatNum(num) { 
-      if (num === null || num === undefined || isNaN(num)) return "--";
-      return parseFloat(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); 
-    }
-
-    let updatedDisplays = new Set(); 
-
-    // ฟังก์ชันอัปเดตตัวเลขลงบนจอหลัก
-    function updateUIGeneric(displayName, price, change, percent, high, low, prevClose) {
-      if (price === null || price === undefined) return; 
-      if (updatedDisplays.has(displayName)) return;
-
-      const safeId = getSafeId(displayName);
-      let colorClass = 'unchanged'; 
-      let displaySign = '';
-
-      if (change !== null && !isNaN(change)) {
-        if (change > 0) { colorClass = 'up'; displaySign = '+'; } 
-        else if (change < 0) { colorClass = 'down'; displaySign = '-'; }
-      }
-
-      const priceText = formatNum(price);
-      let changeText = "No Data";
-      if (priceText !== "--" && change !== null) {
-         changeText = `${displaySign}${formatNum(Math.abs(change))} (${displaySign}${formatNum(Math.abs(percent))}%)`;
-      }
-
-      const priceEl = document.getElementById(`price-${safeId}`);
-      const changeEl = document.getElementById(`change-${safeId}`);
-      
-      if (priceEl && changeEl) {
-        priceEl.innerText = priceText; priceEl.className = `price ${colorClass}`;
-        changeEl.innerText = changeText; changeEl.className = `change ${colorClass}`;
-        document.getElementById(`hl-${safeId}`).innerText = `${formatNum(high)} / ${formatNum(low)}`;
-        document.getElementById(`prev-${safeId}`).innerText = formatNum(prevClose);
-      }
-
-      const displayRef = displayOrder.find(i => i.display === displayName);
-      if (displayRef) {
-        let nameClass = "name-stock";
-        if (displayRef.type === "global") nameClass = "name-global";
-        if (displayRef.type === "index") nameClass = "name-index";
-
-        const tickerHTML = `<span class="${nameClass}">${displayName}</span> <span class="${colorClass}">${priceText} ${changeText}</span>`;
-        const t1 = document.getElementById(`ticker-${safeId}`);
-        const t2 = document.getElementById(`clone-ticker-${safeId}`);
-        if (t1) t1.innerHTML = tickerHTML;
-        if (t2) t2.innerHTML = tickerHTML;
-      }
-      updatedDisplays.add(displayName);
-    }
-
-    // --- ระบบย่อย 1: ดึงจาก TradingView ---
-    async function loadTradingViewData() {
-      const grouped = {};
-      tvTargets.forEach(item => {
-        if (!grouped[item.scanner]) grouped[item.scanner] = [];
-        grouped[item.scanner].push(item.id);
-      });
-
-      const promises = Object.keys(grouped).map(scanner => {
-        return fetch(`https://scanner.tradingview.com/${scanner}/scan`, { 
-          method: 'POST', 
-          body: JSON.stringify({ symbols: { tickers: grouped[scanner] }, columns: ["name", "close", "change", "change_abs", "high", "low"] }) 
-        }).then(res => res.json()).catch(() => null); 
-      });
-
-      const results = await Promise.all(promises);
-      results.forEach(res => {
-        if (res && res.data) {
-          res.data.forEach(apiData => {
-            const targetObj = tvTargets.find(t => t.id === apiData.s);
-            if (targetObj) {
-              const price = apiData.d[1]; const percent = apiData.d[2]; const change = apiData.d[3];
-              const high = apiData.d[4]; const low = apiData.d[5];
-              const prevClose = (price !== null && change !== null) ? (price - change) : null;
-              updateUIGeneric(targetObj.display, price, change, percent, high, low, prevClose);
-            }
-          });
-        }
-      });
-    }
-
-    // --- ฟังก์ชันช่วยเหลือสำหรับระบบ Yahoo ---
-    async function fetchYahooJSON(url) {
-        const proxyA = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
-        const proxyB = `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(url)}`;
-        try {
-            let res = await fetch(proxyA);
-            if (!res.ok) throw new Error();
-            let json = await res.json();
-            return typeof json.contents === 'string' ? JSON.parse(json.contents) : json.contents;
-        } catch (e) {
-            let res2 = await fetch(proxyB);
-            return await res2.json();
-        }
-    }
-
-    // --- ระบบย่อย 2: ดึงจาก Yahoo (เฉพาะ WTI, BRENT, TWSE) และหาค่า High/Low ---
-    async function loadYahooData() {
-      for (const item of yahooTargets) {
-        const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${item.symbol}?interval=1d`;
-        let price = null, prev = null, change = null, percent = null, high = null, low = null;
-
-        try {
-          let data = await fetchYahooJSON(yahooUrl);
-          
-          if (data && data.chart && data.chart.result && data.chart.result.length > 0) {
-            let result = data.chart.result[0];
-            let meta = result.meta;
-            
-            // ดึงราคาปิดและราคาล่าสุด
-            if (meta.regularMarketPrice) {
-              price = meta.regularMarketPrice;
-              prev = meta.previousClose || meta.chartPreviousClose || price;
-            }
-
-            // ค้นหา High และ Low ประจำวันจาก Array ของ Indicators
-            if (result.indicators && result.indicators.quote && result.indicators.quote.length > 0) {
-              let highs = result.indicators.quote[0].high;
-              let lows = result.indicators.quote[0].low;
-              
-              // วนลูปจากหลังมาหน้าเพื่อหาค่าที่ไม่ใช่ null ของวันล่าสุด
-              if (highs) {
-                for (let i = highs.length - 1; i >= 0; i--) {
-                  if (highs[i] !== null) { high = highs[i]; break; }
-                }
-              }
-              if (lows) {
-                for (let i = lows.length - 1; i >= 0; i--) {
-                  if (lows[i] !== null) { low = lows[i]; break; }
-                }
-              }
-            }
-          }
-        } catch (e) {
-          console.error("Yahoo fetch failed for:", item.display);
-        }
-
-        if (price !== null && prev !== null) {
-          change = price - prev;
-          percent = prev > 0 ? (change / prev) * 100 : 0;
-          updateUIGeneric(item.display, price, change, percent, high, low, prev);
-        }
-      }
-    }
-
-    // --- ระบบบัญชาการหลัก (เรียกใช้งานพร้อมกัน 2 ระบบ) ---
-    async function loadMarketData() {
-      const statusEl = document.getElementById('status-text');
-      statusEl.className = "status-text";
-      statusEl.innerText = "กำลังซิงค์ข้อมูล (ระบบ Hybrid API)...";
-      
-      updatedDisplays.clear();
-
-      try {
-        await Promise.all([ loadTradingViewData(), loadYahooData() ]);
-        const timeStr = new Date().toLocaleTimeString('th-TH');
-        statusEl.innerText = `อัปเดตล่าสุด: ${timeStr} (ครบทุกตลาด)`;
-      } catch (error) {
-        statusEl.className = "status-text error-text";
-        statusEl.innerText = `เกิดข้อผิดพลาดในการเชื่อมต่อเครือข่าย`;
-      }
-    }
-
-    initializeBoard();
-    loadMarketData();
-    
-    setInterval(loadMarketData, 60000);
-
-  </script>
-</body>
-</html>
+<main class="board-container">
+  <div class="section-head"><h2>ราคาน้ำมันและทองคำ</h2><span>ทองคำ 96.5% · ราคาน้ำมันขายปลีก กทม.</span></div>
+  <div class="section-head"><h2>ทองคำ 96.5%</h2><span>บาท / 1 บาททองคำ</span></div><div class="commodity-grid" id="gold-grid"></div><div class="section-head"><h2>ราคาขายปลีกน้ำมัน</h2><span>บาท / ลิตร · ราคาอ้างอิง กทม.</span></div><div class="commodity-grid" id="oil-grid"></div>
+  <div class="section-head"><h2>กระดานราคาหุ้น SET50</h2><span>50 รายการ · SET50 ครึ่งปีหลัง 2569 · THB</span></div>
+  <div class="stock-grid" id="stock-grid"></div>
+  <footer>ราคาอ้างอิงเท่านั้น · ราคาทองรูปพรรณยังไม่รวมค่ากำเหน็จและเงื่อนไขร้านค้า · ราคาน้ำมันกรุงเทพฯ/ปริมณฑลอาจไม่รวมภาษีบำรุงท้องถิ่นและต่างจากราคาสาขาจริง<br>แหล่งข้อมูล: <a href="https://goldtraders.or.th/">สมาคมค้าทองคำ</a> / <a href="https://www.goldzaa.com/history/2026-12-08">GoldZaa (ข้อมูลตั้งต้น)</a> · <a href="https://oil-price.bangchak.co.th/BcpOilPrice1/th">หน้าราคาน้ำมันบางจาก</a> / <a href="https://oil-price.bangchak.co.th/ApiOilPrice2/th">Bangchak JSON API</a> · <a href="https://www.investing.com/indices/set-50-components">Investing.com (ข้อมูลตั้งต้นหุ้น)</a> / Yahoo Finance · รายชื่อ SET50 ครึ่งปีหลัง 2569 ตรวจสอบ 08/12/2569 จาก <a href="https://www.toyo-sec.co.jp/product/stock/thai/set50/">Toyo Securities</a> และ <a href="https://aset.9hoon.com/view_index_stocks.php?index=SET50">9hoon</a> เทียบกับ <a href="https://www.set.or.th/th/market/news-and-alert/newsdetails?id=105128301&amp;symbol=SET">ประกาศ SET</a><br>แถบวิ่งแสดงราคาอย่างย่อโดยไม่แสดงวันเวลาและสถานะ ข้อมูลตั้งต้นและข้อมูลที่บันทึกไว้ไม่ใช่ราคาสด ให้ดูวัน/เวลาและสถานะที่การ์ดด้านล่างทุกครั้ง หากไม่มีราคาจริงจะแสดง —</footer>
+</main>
+<script>
+'use strict';
+const symbols=["AOT","ADVANC","DELTA","PTT","KBANK","OR","PTTEP","AWC","BANPU","BBL","BCP","BDMS","BEM","BH","BJC","CCET","COM7","CPALL","CPF","CPN","CRC","EGCO","GPSC","GULF","HMPRO","IVL","KKP","KTB","KTC","LH","MINT","MRDIYT","MTC","OSP","PTTGC","RATCH","SCB","SCC","SCGP","TCAP","TFG","THAI","TIDLOR","TISCO","TLI","TOP","TRUE","TTB","TU","WHA"];
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(v===null||v===undefined||String(v).trim()==='')return null;let n=Number(String(v).replace(/,/g,''));return Number.isFinite(n)?n:null;};
+const positive=v=>{const n=num(v);return n!==null&&n>0?n:null;};
+const fmt=v=>v===null||v===undefined?'—':Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const bangkok=t=>new Date(t).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',hour12:false});
+const goldURL='https://api.chnwt.dev/thai-gold-api/latest', bcpURL='https://oil-price.bangchak.co.th/ApiOilPrice2/th';
+const local=location.protocol!=='file:'&&['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='8765';
+const key='thai-board-v7-set50-h2-2026';let store={};try{store=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{}
+const goldSeed=[{id:'gold-bar',name:'ทองคำแท่ง 96.5%',buy:60500,sell:60700},{id:'gold-ornament',name:'ทองรูปพรรณ 96.5%',buy:59290.76,sell:61500}].map(x=>({...x,kind:'gold',date:'08/12/2569 10:18',source:'GoldZaa / ประกาศสมาคมฯ',state:'ข้อมูลตั้งต้น'}));
+const bcpSeed=[['ดีเซล B20',32.90],['ไฮดีเซล S',39.34],['ไฮ พรีเมียม ดีเซล พลัส',49.05],['ไฮ พรีเมียม 98 พลัส',48.55],['แก๊สโซฮอล์ E85 S EVO',31.38],['แก๊สโซฮอล์ E20 S EVO',29.60],['แก๊สโซฮอล์ 91 S EVO',37.82],['แก๊สโซฮอล์ 95 S EVO',38.19]];
+const oilRows=(list,brand,date,source,state)=>list.map(([name,price])=>({id:brand+'-'+name,name,price:positive(price),brand,date,source,state,kind:'oil'})).filter(x=>x.price!==null);
+const stockSeed={"ADVANC":[332.0,0.3],"AOT":[54.25,-2.25],"AWC":[3.3,4.43],"BANPU":[12.25,-5.77],"BBL":[182.0,0.83],"BCP":[40.7,0.49],"BDMS":[21.1,1.69],"BEM":[6.78,-0.88],"BH":[186.5,1.36],"BJC":[22.05,2.56],"CCET":[6.12,-2.55],"COM7":[30.9,1.31],"CPALL":[51.25,0.49],"CPF":[19.65,0.0],"CPN":[65.5,1.95],"CRC":[31.8,2.25],"DELTA":[175.5,-4.1],"EGCO":[134.0,0.37],"GPSC":[49.6,-0.2],"GULF":[60.0,-0.41],"HMPRO":[6.4,1.59],"IVL":[22.1,0.0],"KBANK":[252.0,0.0],"KKP":[107.5,0.47],"KTB":[43.6,-0.23],"KTC":[35.3,1.15],"LH":[3.68,0.55],"MINT":[22.7,0.44],"MRDIYT":[9.04,0.22],"MTC":[27.9,0.36],"OR":[12.4,-0.4],"OSP":[21.55,2.13],"PTT":[38.3,0.26],"PTTEP":[143.5,0.7],"PTTGC":[39.2,-1.26],"RATCH":[36.1,-0.55],"SCB":[154.5,0.0],"SCC":[237.0,0.0],"SCGP":[24.75,-1.79],"TCAP":[78.0,-0.32],"TFG":[9.6,-0.83],"THAI":[4.94,-0.4],"TIDLOR":[15.75,0.0],"TISCO":[126.5,0.4],"TLI":[10.9,0.46],"TOP":[59.5,2.15],"TRUE":[12.55,0.0],"TTB":[2.6,0.78],"TU":[14.2,0.71],"WHA":[4.42,0.45]};
+const seed={gold:goldSeed,bcp:oilRows(bcpSeed,'บางจาก','08/12/2569 · มีผล 03/12/2569','Bangchak API','ข้อมูลตั้งต้น'),stocks:Object.fromEntries(symbols.map(s=>[s,{id:s,name:s,kind:'stock',price:stockSeed[s]?.[0]??null,percent:stockSeed[s]?.[1]??null,date:stockSeed[s]?'ตรวจสอบ 08/12/2569 (ราคาล่าช้า)':'ไม่ทราบ',source:stockSeed[s]?'Investing.com':'',state:stockSeed[s]?'ข้อมูลตั้งต้น':'ไม่มีข้อมูล'}]))};
+let data=structuredClone(seed);for(const k of ['gold','bcp'])if(Array.isArray(store[k])&&store[k].length)data[k]=store[k].map(x=>({...x,state:'ราคาที่บันทึก'}));for(const s of symbols)if(store.stocks?.[s]?.price>0)data.stocks[s]={...store.stocks[s],state:'ราคาที่บันทึก'};
+function persist(){try{localStorage.setItem(key,JSON.stringify(store));}catch{}}
+function meta(x){return `${x.state} · ${x.date} ${x.source?'· '+x.source:''}`;}
+function pct(x){return x.percent==null?'—':`${x.percent>0?'+':''}${fmt(x.percent)}%`;}
+function color(x){return x.percent==null?'loading':x.percent>0?'up':x.percent<0?'down':'unchanged';}
+function ticker(x){
+ const gold=x.kind==='gold',oil=x.kind==='oil';
+ const values=gold?`<span class="ticker-label">รับซื้อ</span><span class="ticker-price">${fmt(x.buy)}</span><span class="ticker-label">ขายออก</span><span class="ticker-price">${fmt(x.sell)}</span><span class="ticker-unit">บาท/บาททองคำ</span>`:oil?`<span class="ticker-price">${fmt(x.price)}</span><span class="ticker-unit">บาท/ลิตร</span>`:`<span class="ticker-price ${color(x)}">${fmt(x.price)}</span><span class="ticker-unit">บาท</span><span class="ticker-change ${color(x)}">${pct(x)}</span>`;
+ return `<div class="ticker-item ${x.kind}"><span class="ticker-name">${esc(x.name)}</span>${values}</div>`;
+}
+function render(){const g=data.gold, o=data.bcp,s=symbols.map(k=>data.stocks[k]);$('gold-grid').innerHTML=g.map(x=>`<article class="commodity-card gold"><div class="commodity-label">${esc(x.name)}</div><div class="gold-pair"><div><small>รับซื้อ</small><strong>${fmt(x.buy)}</strong></div><div><small>ขายออก</small><strong>${fmt(x.sell)}</strong></div></div><div class="quote-state">${esc(meta(x))}</div></article>`).join('');$('oil-grid').innerHTML=o.map(x=>`<article class="commodity-card"><div class="commodity-label">${esc(x.name)}</div><div class="commodity-value"><div class="price">${fmt(x.price)}</div><span class="unit">บาท/ลิตร</span></div><div class="quote-state">${esc(meta(x))}</div></article>`).join('');$('stock-grid').innerHTML=s.map(x=>`<article class="stock-card"><div class="symbol">${esc(x.name)}</div><div class="price ${color(x)}">${fmt(x.price)}</div><div class="change ${color(x)}">${pct(x)}</div><div class="quote-state">${esc(meta(x))}</div></article>`).join('');const seq=[...g,...o,...s];const el=$('ticker-content');const a=el.getAnimations?.()[0],oldTime=a?.currentTime||0,oldDuration=parseFloat(el.style.getPropertyValue('--ticker-duration'))*1000||1;const phase=oldTime%oldDuration;const markup=seq.map(ticker).join('');el.innerHTML=`<div class="ticker-group" id="ticker-first">${markup}</div><div class="ticker-group" aria-hidden="true">${markup}</div>`;el.style.setProperty('--ticker-duration',`${$('ticker-first').getBoundingClientRect().width/30}s`);const newAnim=el.getAnimations?.()[0];if(newAnim)newAnim.currentTime=phase;}
+async function get(url){const controller=new AbortController(),t=setTimeout(()=>controller.abort(),local&&url.startsWith('/api/stock/')?32000:12000);try{let r=await fetch(url,{signal:controller.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(t);}}
+async function first(urls,parse){let err;for(const u of urls){try{return parse(await get(u));}catch(e){err=e;}}throw err;}
+function parseGold(raw){let r=raw.response||raw,bar=r.price?.gold_bar||r.gold_bar,orn=r.price?.gold||r.ornament;let date=r.announcedAt?bangkok(r.announcedAt):[r.update_date,r.update_time].filter(Boolean).join(' ');if(!date||![bar?.buy,bar?.sell,orn?.buy,orn?.sell].every(v=>positive(v)!==null))throw Error('Invalid gold');return [{id:'gold-bar',name:'ทองคำแท่ง 96.5%',buy:positive(bar.buy),sell:positive(bar.sell)},{id:'gold-ornament',name:'ทองรูปพรรณ 96.5%',buy:positive(orn.buy),sell:positive(orn.sell)}].map(x=>({...x,kind:'gold',date,source:r.source||'Thai Gold API / สมาคมฯ',state:'ข้อมูลจากแหล่งราคา'}));}
+function parseBCP(raw){let r=Array.isArray(raw)?raw[0]:raw;let rows=typeof r.OilList==='string'?JSON.parse(r.OilList):r.OilList;let out=oilRows(rows.map(x=>[x.OilName,x.PriceToday]),'บางจาก',`${r.OilDateNow||'ไม่ระบุวันที่'} · ${r.OilRemark2||''}`,'Bangchak API','ข้อมูลจากแหล่งราคา');if(!out.length)throw Error('Empty fuel');return out;}
+function parseStock(raw,s){let r=raw.chart?.result?.[0],m=r?.meta||raw.data||raw;if(!m||m.error||raw.error)throw Error('No quote');if(m.symbol&&![s,s+'.BK'].includes(m.symbol.toUpperCase()))throw Error('Symbol mismatch');if(m.currency&&m.currency!=='THB')throw Error('Currency');let price=positive(m.regularMarketPrice??m.price??m.last??m.lastPrice);if(price===null)throw Error('No price');let percent=num(m.regularMarketChangePercent??m.percentChange??m['%change']??m.changePercent);let prev=positive(m.regularMarketPreviousClose??m.previousClose);if(percent===null&&r&&m.regularMarketTime){let ts=r.timestamp||[],cs=r.indicators?.quote?.[0]?.close||[],day=t=>new Date(t*1000).toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'});for(let i=ts.length-1;i>=0;i--)if(ts[i]<m.regularMarketTime&&day(ts[i])!==day(m.regularMarketTime)&&positive(cs[i])){prev=positive(cs[i]);break;}}if(percent===null&&prev)percent=(price-prev)/prev*100;let timestamp=num(m.regularMarketTime??m.timestamp);return {id:s,name:s,kind:'stock',price,percent,date:timestamp&&timestamp>1e9?bangkok(timestamp<1e12?timestamp*1000:timestamp):'ไม่ระบุเวลาราคา',source:r?'Yahoo Finance':'Worker เดิม',state:'ข้อมูลจากแหล่งราคา'};}
+function saveGroup(k,rows){data[k]=rows;store[k]=rows;persist();render();}
+async function refreshGroup(k,urls,parser){try{saveGroup(k,await first(urls,parser));return true;}catch(e){console.warn(k,e);data[k]=data[k].map(x=>({...x,state:x.state==='ข้อมูลตั้งต้น'?'ข้อมูลตั้งต้น · API ไม่ตอบ': 'ราคาที่บันทึก · API ไม่ตอบ'}));render();return false;}}
+async function refreshStock(s){let url=`https://query1.finance.yahoo.com/v8/finance/chart/${s}.BK?range=5d&interval=1d`;try{let q=await first(local?[`/api/stock/${s}`]:['https://set-ticker.napat-theeranitichai.workers.dev/?symbol='+s,url,'https://proxy.cors.dev/'+url],r=>parseStock(r,s));data.stocks[s]=q;(store.stocks??={})[s]=q;persist();return true;}catch(e){let x=data.stocks[s];x.state=x.price==null?'ไม่มีข้อมูล · API ไม่ตอบ':x.state.startsWith('ข้อมูลตั้งต้น')?'ข้อมูลตั้งต้น · API ไม่ตอบ':'ราคาที่บันทึก · API ไม่ตอบ';return false;}}
+let busy=false;async function refresh(){if(busy)return;busy=true;$('status-text').textContent='กำลังตรวจสอบแหล่งข้อมูล · แถบวิ่งอาจแสดงราคาที่บันทึกไว้ · '+(local?'ผ่าน Local Server':'โหมด HTML');let n=0;try{const groups=Promise.all([refreshGroup('gold',local?['/api/gold']:[goldURL,'https://proxy.cors.dev/'+goldURL],parseGold),refreshGroup('bcp',local?['/api/bcp']:[bcpURL,'https://proxy.cors.dev/'+bcpURL],parseBCP)]);for(let i=0;i<symbols.length;i+=8){const res=await Promise.all(symbols.slice(i,i+8).map(refreshStock));n+=res.filter(Boolean).length;render();}let g=await groups;$('status-text').textContent=`ตรวจสอบ ${bangkok(Date.now())} · หุ้น ${n}/${symbols.length} · ทอง/น้ำมัน ${g.filter(Boolean).length}/2 แหล่ง · ${local?'Local Server':'HTML'} · อัปเดตทุก 15 นาที · ดูสถานะและเวลาราคาที่การ์ด`;}finally{busy=false;}}
+document.querySelector('.ticker-wrap').addEventListener('keydown',e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();const paused=$('ticker-content').classList.toggle('paused');e.currentTarget.blur();}});render();if(document.fonts?.ready)document.fonts.ready.then(render);refresh();setInterval(refresh,15*60*1000);
+</script></body></html>
